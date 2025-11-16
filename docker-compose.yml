@@ -1,0 +1,35 @@
+
+services:
+  # 1. バックエンドサービス (Python/Flask)
+# 1. バックエンドサービス (Python/Flask)
+  backend:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./server:/app   # リアルタイム反映
+    container_name: todo-rpg-backend
+    restart: always
+    
+    # ★ ここを修正します ★
+    environment:
+      - PYTHONUNBUFFERED=1 # ログをリアルタイムで出力させる設定
+    # command: python app.py  <-- コメントアウトしたまま
+    command: gunicorn --bind 0.0.0.0:5000 app:app # Gunicornを使って起動
+
+  # 2. フロントエンドサービス (Next.js/React)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules # ホスト側のnode_modulesの重複を防ぐ
+    # Next.jsの起動コマンド (開発用)
+    command: npm run dev
+    container_name: todo-rpg-frontend
+    restart: always
